@@ -26,20 +26,30 @@ jobs:
     - name: Install Pester
       shell: pwsh
       run: |
-        if (!(Get-Module -ListAvailable -Name Pester | Where-Object {$_.Version -le "4.99" -and $_.Version -ge "4.0"})) {
-            Install-Module -Name Pester -Force -SkipPublisherCheck -MaximumVersion 4.99
+        if (!(Get-Module -ListAvailable -Name Pester | Where-Object { $_.Version -eq "6.2.0" })) {
+            Install-Module -Name Pester -Force -SkipPublisherCheck -RequiredVersion 6.2.0
         }
     
     - name: Run Tests
       shell: pwsh
       run: |
-        Import-Module "Pester" -MaximumVersion "4.99"
+        Import-Module "Pester" -RequiredVersion "6.2.0"
         Get-Module "Pester"
         $testResultsFile = "./ArchiveTestResults.xml"
         Import-Module "./Microsoft.PowerShell.Archive/Microsoft.PowerShell.Archive.psd1" -Force
-        $testResults = Invoke-Pester -Script "./Tests" -OutputFormat NUnitXml -OutputFile $testResultsFile -PassThru
-        if ($testResults.FailedCount -gt 0) {
-            throw "$($testResults.FailedCount) tests failed."
+        # Pester 6 removed -Script, -OutputFormat and -OutputFile. The same run is described by a
+        # configuration object.
+        $configuration = New-PesterConfiguration
+        $configuration.Run.Path = "./Tests"
+        $configuration.Run.PassThru = $true
+        $configuration.TestResult.Enabled = $true
+        $configuration.TestResult.OutputFormat = "NUnitXml"
+        $configuration.TestResult.OutputPath = $testResultsFile
+        $testResults = Invoke-Pester -Configuration $configuration
+        # Result covers failed tests, failed blocks and failed containers. FailedCount counts failed
+        # tests only, so a test file that fails to load, or a throw in setup or teardown, left it at 0.
+        if ($testResults.Result -ne "Passed") {
+            throw "Tests failed. Result: $($testResults.Result) Failed: $($testResults.FailedCount) Blocks: $($testResults.FailedBlocksCount) Containers: $($testResults.FailedContainersCount)"
         }
     
     - name: Upload test results
@@ -63,20 +73,30 @@ jobs:
     - name: Install Pester
       shell: pwsh
       run: |
-        if (!(Get-Module -ListAvailable -Name Pester | Where-Object {$_.Version -le "4.99" -and $_.Version -ge "4.0"})) {
-            Install-Module -Name Pester -Force -SkipPublisherCheck -MaximumVersion 4.99
+        if (!(Get-Module -ListAvailable -Name Pester | Where-Object { $_.Version -eq "6.2.0" })) {
+            Install-Module -Name Pester -Force -SkipPublisherCheck -RequiredVersion 6.2.0
         }
 
     - name: Run Tests
       shell: pwsh
       run: |
-        Import-Module "Pester" -MaximumVersion "4.99"
+        Import-Module "Pester" -RequiredVersion "6.2.0"
         Get-Module "Pester"
         $testResultsFile = "./ArchiveTestResults.xml"
         Import-Module "./Microsoft.PowerShell.Archive/Microsoft.PowerShell.Archive.psd1" -Force
-        $testResults = Invoke-Pester -Script "./Tests" -OutputFormat NUnitXml -OutputFile $testResultsFile -PassThru
-        if ($testResults.FailedCount -gt 0) {
-            throw "$($testResults.FailedCount) tests failed."
+        # Pester 6 removed -Script, -OutputFormat and -OutputFile. The same run is described by a
+        # configuration object.
+        $configuration = New-PesterConfiguration
+        $configuration.Run.Path = "./Tests"
+        $configuration.Run.PassThru = $true
+        $configuration.TestResult.Enabled = $true
+        $configuration.TestResult.OutputFormat = "NUnitXml"
+        $configuration.TestResult.OutputPath = $testResultsFile
+        $testResults = Invoke-Pester -Configuration $configuration
+        # Result covers failed tests, failed blocks and failed containers. FailedCount counts failed
+        # tests only, so a test file that fails to load, or a throw in setup or teardown, left it at 0.
+        if ($testResults.Result -ne "Passed") {
+            throw "Tests failed. Result: $($testResults.Result) Failed: $($testResults.FailedCount) Blocks: $($testResults.FailedBlocksCount) Containers: $($testResults.FailedContainersCount)"
         }
 
     - name: Upload test results
