@@ -29,7 +29,7 @@ function CompressArchivePathParameterSetValidator {
     }
     catch
     {
-        $_.FullyQualifiedErrorId | Should Be "ParameterArgumentValidationError,Compress-Archive"
+        $_.FullyQualifiedErrorId | Should -Be "ParameterArgumentValidationError,Compress-Archive"
     }
 }
 
@@ -48,7 +48,7 @@ function CompressArchiveLiteralPathParameterSetValidator {
     }
     catch
     {
-        $_.FullyQualifiedErrorId | Should Be "ParameterArgumentValidationError,Compress-Archive"
+        $_.FullyQualifiedErrorId | Should -Be "ParameterArgumentValidationError,Compress-Archive"
     }
 }
 
@@ -69,7 +69,7 @@ function CompressArchiveInValidPathValidator {
     }
     catch
     {
-        $_.FullyQualifiedErrorId | Should Be $expectedFullyQualifiedErrorId
+        $_.FullyQualifiedErrorId | Should -Be $expectedFullyQualifiedErrorId
     }
 }
 
@@ -88,7 +88,7 @@ function CompressArchiveInValidArchiveFileExtensionValidator {
     }
     catch
     {
-        $_.FullyQualifiedErrorId | Should Be "NotSupportedArchiveFileExtension,Compress-Archive"
+        $_.FullyQualifiedErrorId | Should -Be "NotSupportedArchiveFileExtension,Compress-Archive"
     }
 }
 
@@ -109,7 +109,7 @@ function Validate-ArchiveEntryCount {
         $zipArchive = New-Object -TypeName System.IO.Compression.ZipArchive -ArgumentList $zipArchiveArgs
 
         $actualEntryCount = $zipArchive.Entries.Count
-        $actualEntryCount | Should Be $expectedEntryCount
+        $actualEntryCount | Should -Be $expectedEntryCount
     }
     finally
     {
@@ -146,7 +146,7 @@ function ArchiveFileEntryContentValidator {
             $srcStream.CopyTo( $destStream )
             $destStream.Dispose()
             $srcStream.Dispose()
-            Get-Content $destFile | Should Be $expectedEntryFileContent
+            Get-Content $destFile | Should -Be $expectedEntryFileContent
         }
         else
         {
@@ -183,7 +183,7 @@ function ArchiveFileEntrySeparatorValidator {
 
         $badEntries = $zipArchive.Entries | Where-Object {$_.FullName.Contains('\')}
 
-        $badEntries.Count | Should Be 0
+        $badEntries.Count | Should -Be 0
     }
     finally
     {
@@ -222,6 +222,6 @@ function ExpandArchiveInvalidParameterValidator {
     }
     catch
     {
-        $_.FullyQualifiedErrorId | Should Be $expectedFullyQualifiedErrorId
+        $_.FullyQualifiedErrorId | Should -Be $expectedFullyQualifiedErrorId
     }
 }

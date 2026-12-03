@@ -6,14 +6,20 @@
  # Commands.Cmdlets.ArchiveTests suite contains Tests that are
  # used for validating Microsoft.PowerShell.Archive module.
  ############################################################################################>
-$modPath = "$psscriptroot/Pester.Commands.Cmdlets.Archive.Tests.psm1"
-Import-Module $modPath -Force -Verbose
-
-$DS = [System.IO.Path]::DirectorySeparatorChar
-$PS = [System.IO.Path]::PathSeparator
 Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
 
     BeforeAll {
+        # Pester 5 and newer read this file once to discover the tests, then run the test bodies in
+        # their own scope. Anything assigned at the top of the file is gone by the time a test runs,
+        # so the setup belongs here. $DS is the directory separator and it appears in 237 paths in
+        # this file. Because it is used inside strings, losing it does not throw, it silently builds
+        # paths like "<TestDrive>SourceDir" with no separator at all.
+        $modPath = "$PSScriptRoot/Pester.Commands.Cmdlets.Archive.Tests.psm1"
+        Import-Module $modPath -Force -Verbose
+
+        $DS = [System.IO.Path]::DirectorySeparatorChar
+        $PS = [System.IO.Path]::PathSeparator
+
         $originalProgressPref = $ProgressPreference
         $ProgressPreference = "SilentlyContinue"
         $originalPSModulePath = $env:PSModulePath
@@ -110,7 +116,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             }
             catch
             {
-                $_.FullyQualifiedErrorId | Should Be "ArchiveFileExists,Compress-Archive"
+                $_.FullyQualifiedErrorId | Should -Be "ArchiveFileExists,Compress-Archive"
             }
         }
 
@@ -127,7 +133,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             }
             catch
             {
-                $_.FullyQualifiedErrorId | Should Be "DuplicatePathFound,Compress-Archive"
+                $_.FullyQualifiedErrorId | Should -Be "DuplicatePathFound,Compress-Archive"
             }
         }
 
@@ -144,7 +150,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             }
             catch
             {
-                $_.FullyQualifiedErrorId | Should Be "DuplicatePathFound,Compress-Archive"
+                $_.FullyQualifiedErrorId | Should -Be "DuplicatePathFound,Compress-Archive"
             }
         }
     }
@@ -154,7 +160,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             $sourcePath = "$TestDrive$($DS)SourceDir$($DS)ChildDir-1$($DS)Sample-3.txt"
             $destinationPath = "$TestDrive$($DS)SampleSingleFile.zip"
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-            $destinationPath | Should Exist
+            $destinationPath | Should -Exist
         }
         # This test requires a fix in PS5 to support reading paths with square bracket
         It "Validate that Compress-Archive cmdlet can accept LiteralPath parameter with Special Characters" -skip:(($PSVersionTable.psversion.Major -lt 5) -and ($PSVersionTable.psversion.Minor -lt 0)) {
@@ -164,7 +170,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             try
             {
                 Compress-Archive -LiteralPath $sourcePath -DestinationPath $destinationPath
-                $destinationPath | Should Exist
+                $destinationPath | Should -Exist
             }
             finally
             {
@@ -186,7 +192,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             }
             catch
             {
-                $_.FullyQualifiedErrorId | Should Be "InvalidArchiveFilePath,Compress-Archive"
+                $_.FullyQualifiedErrorId | Should -Be "InvalidArchiveFilePath,Compress-Archive"
             }
             finally
             {
@@ -203,7 +209,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             try
             {
                 Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-                $destinationPath | Should Exist
+                $destinationPath | Should -Exist
             }
             finally
             {
@@ -220,7 +226,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             try
             {
                 Compress-Archive -Path $sourcePath -DestinationPath $destinationPath -WarningAction SilentlyContinue
-                $destinationPath | Should Exist
+                $destinationPath | Should -Exist
             }
             finally
             {
@@ -242,7 +248,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
                 $ps.AddScript($script)
                 $ps.Invoke()
 
-                $ps.Streams.Warning.Count -gt 0 | Should Be $True
+                $ps.Streams.Warning.Count -gt 0 | Should -Be $True
             }
             finally
             {
@@ -259,7 +265,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             try
             {
                 Compress-Archive -LiteralPath $sourcePath -DestinationPath $destinationPath
-                $destinationPath | Should Exist
+                $destinationPath | Should -Exist
             }
             finally
             {
@@ -272,7 +278,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             try
             {
                 Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-        	    Test-Path -LiteralPath $destinationPath | Should Be $true
+        	    Test-Path -LiteralPath $destinationPath | Should -Be $true
             }
             finally
             {
@@ -287,7 +293,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             try
             {
                 Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-                Test-Path $destinationPath | Should Be $true
+                Test-Path $destinationPath | Should -Be $true
             }
             finally
             {
@@ -302,7 +308,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
                 "$TestDrive$($DS)SourceDir$($DS)ChildDir-2$($DS)Sample-6.txt")
             $destinationPath = "$TestDrive$($DS)SampleMultipleFiles.zip"
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-        	Test-Path $destinationPath | Should Be $true
+        	Test-Path $destinationPath | Should -Be $true
         }
         It "Validate that multiple files and directories can be compressed using Compress-Archive cmdlet" {
             $sourcePath = @(
@@ -312,19 +318,19 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
                 "$TestDrive$($DS)SourceDir$($DS)ChildDir-2")
             $destinationPath = "$TestDrive$($DS)SampleMultipleFilesAndDirs.zip"
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-        	Test-Path $destinationPath | Should Be $true
+        	Test-Path $destinationPath | Should -Be $true
         }
         It "Validate that a single directory can be compressed using Compress-Archive cmdlet" {
             $sourcePath = @("$TestDrive$($DS)SourceDir$($DS)ChildDir-1")
             $destinationPath = "$TestDrive$($DS)SampleSingleDir.zip"
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-        	Test-Path $destinationPath | Should Be $true
+        	Test-Path $destinationPath | Should -Be $true
         }
         It "Validate that a single directory with multiple files and subdirectories can be compressed using Compress-Archive cmdlet" {
             $sourcePath = @("$TestDrive$($DS)SourceDir")
             $destinationPath = "$TestDrive$($DS)SampleSubTree.zip"
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-        	Test-Path $destinationPath | Should Be $true
+        	Test-Path $destinationPath | Should -Be $true
         }
         It "Validate that a single directory & multiple files can be compressed using Compress-Archive cmdlet" {
             $sourcePath = @(
@@ -333,7 +339,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
                 "$TestDrive$($DS)SourceDir$($DS)Sample-2.txt")
             $destinationPath = "$TestDrive$($DS)SampleMultipleFilesAndSingleDir.zip"
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-        	Test-Path $destinationPath | Should Be $true
+        	Test-Path $destinationPath | Should -Be $true
         }
 
         It "Validate that if .zip extension is not supplied as input to DestinationPath parameter, then .zip extension is appended" {
@@ -341,7 +347,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             $destinationPath = "$TestDrive$($DS)SampleNoExtension.zip"
             $destinationWithoutExtensionPath = "$TestDrive$($DS)SampleNoExtension"
             Compress-Archive -Path $sourcePath -DestinationPath $destinationWithoutExtensionPath
-        	Test-Path $destinationPath | Should Be $true
+        	Test-Path $destinationPath | Should -Be $true
         }
         It "Validate that relative path can be specified as Path parameter of Compress-Archive cmdlet" {
             $sourcePath = ".$($DS)SourceDir"
@@ -350,7 +356,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             {
                 Push-Location $TestDrive
                 Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-        	    Test-Path $destinationPath | Should Be $true
+        	    Test-Path $destinationPath | Should -Be $true
             }
             finally
             {
@@ -364,7 +370,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             {
                 Push-Location $TestDrive
                 Compress-Archive -LiteralPath $sourcePath -DestinationPath $destinationPath
-        	    Test-Path $destinationPath | Should Be $true
+        	    Test-Path $destinationPath | Should -Be $true
             }
             finally
             {
@@ -378,7 +384,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             {
                 Push-Location $TestDrive
                 Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-        	    Test-Path $destinationPath | Should Be $true
+        	    Test-Path $destinationPath | Should -Be $true
             }
             finally
             {
@@ -389,18 +395,18 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             $sourcePath = @("$TestDrive$($DS)SourceDir")
             $destinationPath = "$TestDrive$($DS)SampleUpdateTest.zip"
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-        	Test-Path $destinationPath | Should Be $true
+        	Test-Path $destinationPath | Should -Be $true
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath -Update
-        	Test-Path $destinationPath | Should Be $true
+        	Test-Path $destinationPath | Should -Be $true
         }
         It "Validate -Update parameter by adding a new file to an existing archive file" {
             $sourcePath = @("$TestDrive$($DS)SourceDir$($DS)ChildDir-1")
             $destinationPath = "$TestDrive$($DS)SampleUpdateAdd1File.zip"
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-        	Test-Path $destinationPath | Should Be $true
+        	Test-Path $destinationPath | Should -Be $true
             New-Item $TestDrive$($DS)SourceDir$($DS)ChildDir-1$($DS)Sample-AddedNewFile.txt -Type File | Out-Null
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath -Update
-            Test-Path $destinationPath | Should Be $true
+            Test-Path $destinationPath | Should -Be $true
             Validate-ArchiveEntryCount -path $destinationPath -expectedEntryCount 3
         }
 
@@ -409,15 +415,15 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
 
             $destinationPath = "$TestDrive$($DS)FastestCompressionLevel.zip"
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath -CompressionLevel Fastest
-            Test-Path $destinationPath | Should Be $true
+            Test-Path $destinationPath | Should -Be $true
 
             $destinationPath = "$TestDrive$($DS)OptimalCompressionLevel.zip"
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath -CompressionLevel Optimal
-            Test-Path $destinationPath | Should Be $true
+            Test-Path $destinationPath | Should -Be $true
 
             $destinationPath = "$TestDrive$($DS)NoCompressionCompressionLevel.zip"
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath -CompressionLevel NoCompression
-            Test-Path $destinationPath | Should Be $true
+            Test-Path $destinationPath | Should -Be $true
         }
 
         It "Validate that -Update parameter is modifying a file that already exists in the archive file" {
@@ -432,12 +438,12 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             $destinationPath = "$TestDrive$($DS)UpdatingModifiedFile.zip"
 
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-            Test-Path $destinationPath | Should Be $True
+            Test-Path $destinationPath | Should -Be $True
 
             $modifiedContent | Set-Content $filePath
 
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath -Update
-            Test-Path $destinationPath | Should Be $True
+            Test-Path $destinationPath | Should -Be $True
 
             ArchiveFileEntryContentValidator "$destinationPath" "SourceDir$($DS)ChildDir-1$($DS)Sample-3.txt" $modifiedContent
         }
@@ -454,7 +460,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             $destinationPath = "$TestDrive$($DS)VerifyingSeparators.zip"
 
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-            Test-Path $destinationPath | Should Be $True
+            Test-Path $destinationPath | Should -Be $True
 
             ArchiveFileEntrySeparatorValidator "$destinationPath"
         }
@@ -464,15 +470,15 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
 
             # Piping a single file path to Compress-Archive
             dir -Path $TestDrive$($DS)SourceDir$($DS)Sample-1.txt | Compress-Archive -DestinationPath $destinationPath
-            Test-Path $destinationPath | Should Be $True
+            Test-Path $destinationPath | Should -Be $True
 
             # Piping a string directory path to Compress-Archive
             "$TestDrive$($DS)SourceDir$($DS)ChildDir-2" | Compress-Archive -DestinationPath $destinationPath -Update
-            Test-Path $destinationPath | Should Be $True
+            Test-Path $destinationPath | Should -Be $True
 
             # Piping the output of Get-ChildItem to Compress-Archive
             dir "$TestDrive$($DS)SourceDir" -Recurse | Compress-Archive -DestinationPath $destinationPath -Update
-            Test-Path $destinationPath | Should Be $True
+            Test-Path $destinationPath | Should -Be $True
         }
 
         It "Validate that Compress-Archive works on ReadOnly files" {
@@ -484,7 +490,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             $createdItem.Attributes = 'ReadOnly'
 
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-        	Test-Path $destinationPath | Should Be $true
+        	Test-Path $destinationPath | Should -Be $true
         }
 
         It "Validate that Compress-Archive generates Verbose messages" {
@@ -500,8 +506,8 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
                 $ps.AddScript($script)
                 $ps.Invoke()
 
-                $ps.Streams.Verbose.Count -gt 0 | Should Be $True
-                $ps.Streams.Error.Count | Should Be 0
+                $ps.Streams.Verbose.Count -gt 0 | Should -Be $True
+                $ps.Streams.Error.Count | Should -Be 0
             }
             finally
             {
@@ -513,28 +519,28 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             $sourcePath = @("$TestDrive$($DS)SourceDir")
             $destinationPath = "$TestDrive$($DS)NoPassThruTest.zip"
             $archive = Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-            $archive | Should Be $null
+            $archive | Should -Be $null
         }
 
         It "Validate that Compress-Archive returns nothing when -PassThru is used with a value of $false" {
             $sourcePath = @("$TestDrive$($DS)SourceDir")
             $destinationPath = "$TestDrive$($DS)FalsePassThruTest.zip"
             $archive = Compress-Archive -Path $sourcePath -DestinationPath $destinationPath -PassThru:$false
-            $archive | Should Be $null
+            $archive | Should -Be $null
         }
 
         It "Validate that Compress-Archive returns the archive when invoked with -PassThru" {
             $sourcePath = @("$TestDrive$($DS)SourceDir")
             $destinationPath = "$TestDrive$($DS)PassThruTest.zip"
             $archive = Compress-Archive -Path $sourcePath -DestinationPath $destinationPath -PassThru
-            $archive.FullName | Should Be $destinationPath
+            $archive.FullName | Should -Be $destinationPath
         }
 
         It "Validate that Compress-Archive can create a zip archive that has a different extension" {
             $sourcePath = "$TestDrive$($DS)SourceDir$($DS)ChildDir-1$($DS)Sample-3.txt"
             $destinationPath = "$TestDrive$($DS)DifferentZipExtension.dat"
             Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-            $destinationPath | Should Exist
+            $destinationPath | Should -Exist
         }
 
         It "Validate that Compress-Archive can create a zip archive when the source is in use" {
@@ -547,7 +553,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
 
             try {
                 Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-                Test-Path $destinationPath | Should Be $true
+                Test-Path $destinationPath | Should -Be $true
             }
             finally {
                 $TestFile.Close()
@@ -566,7 +572,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             }
             catch
             {
-        		$_.FullyQualifiedErrorId | Should Be "PathNotFound,Expand-Archive"
+        		$_.FullyQualifiedErrorId | Should -Be "PathNotFound,Expand-Archive"
             }
         }
 
@@ -598,10 +604,10 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
 
         It "Validate errors from Expand-Archive when invalid path (non-existing path / non-filesystem path) is supplied for Path or LiteralPath parameters" {
             try { Expand-Archive -Path "$TestDrive$($DS)NonExistingArchive" -DestinationPath "$TestDrive$($DS)SourceDir"; throw "Expand-Archive did NOT throw expected error" }
-            catch { $_.FullyQualifiedErrorId | Should Be "ArchiveCmdletPathNotFound,Expand-Archive" }
+            catch { $_.FullyQualifiedErrorId | Should -Be "ArchiveCmdletPathNotFound,Expand-Archive" }
 
             try { Expand-Archive -LiteralPath "$TestDrive$($DS)NonExistingArchive" -DestinationPath "$TestDrive$($DS)SourceDir"; throw "Expand-Archive did NOT throw expected error" }
-            catch { $_.FullyQualifiedErrorId | Should Be "ArchiveCmdletPathNotFound,Expand-Archive" }
+            catch { $_.FullyQualifiedErrorId | Should -Be "ArchiveCmdletPathNotFound,Expand-Archive" }
         }
 
         It "Validate error from Expand-Archive when invalid path (non-existing path / non-filesystem path) is supplied for DestinationPath parameter" {
@@ -614,7 +620,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
                 $expectedError = "DriveNotFound,Microsoft.PowerShell.Commands.NewItemCommand"
             }
             try { Expand-Archive -Path $sourcePath -DestinationPath $destinationPath; throw "Expand-Archive did NOT throw expected error" }
-            catch { $_.FullyQualifiedErrorId | Should Be $expectedError }
+            catch { $_.FullyQualifiedErrorId | Should -Be $expectedError }
         }
 
         $testCases = @{Entry="CON"},
@@ -677,10 +683,10 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
                 $renamedFileName = "_$($Entry.ToString().TrimEnd(' .'))"
                 $renamedFilePath = Join-Path $destinationPath -ChildPath $renamedFileName
                 $renamedFileExists = Test-Path $renamedFilePath
-                $renamedFileExists | Should Be $true
+                $renamedFileExists | Should -Be $true
 
                 $WarningVar.Count | Should -Be 1
-                $WarningVar[0] | Should Match "Windows reserved device name as one of its segments which is not supported. The entry was renamed"
+                $WarningVar[0] | Should -Match "Windows reserved device name as one of its segments which is not supported. The entry was renamed"
             }
             finally
             {
@@ -747,7 +753,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             Expand-Archive -Path $archivePath -DestinationPath $destinationPath -WarningVariable WarningVar -WarningAction SilentlyContinue
             $archiveEntryFilePath = Join-Path $destinationPath -ChildPath "$Entry"
             $archiveEntryFileExists = Test-Path $archiveEntryFilePath
-            $archiveEntryFileExists | Should Be $true
+            $archiveEntryFileExists | Should -Be $true
 
             $WarningVar.Count | Should -Be 0
         }
@@ -782,10 +788,10 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             if ($archiveFileStream) { $archiveFileStream.Dispose() }
 
             $res = Test-Path $archivePath
-            $res | Should Be $true
+            $res | Should -Be $true
             Expand-Archive -Path $archivePath -DestinationPath $destinationPath -ErrorAction SilentlyContinue -ErrorVariable err
             $err.Count | Should -Be 1
-            $err[0].Exception.Message | Should Match "invalid archive entry"
+            $err[0].Exception.Message | Should -Match "invalid archive entry"
         }
 
         It "Validate that you can compress an archive to a custom PSDrive using the Compress-Archive cmdlet" {
@@ -795,7 +801,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             $destinationPath = "${destinationDriveName}:$($DS)CompressToPSDrive.zip"
             try {
                 Compress-Archive -Path $sourcePath -DestinationPath $destinationPath
-                $destinationPath | Should Exist
+                $destinationPath | Should -Exist
             } finally {
                 Remove-PSDrive -LiteralName $destinationDriveName
             }
@@ -817,13 +823,13 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             foreach($currentFile in $files)
             {
                 $expandedFile = Join-Path $destinationPath -ChildPath $currentFile
-                Test-Path $expandedFile | Should Be $True
+                Test-Path $expandedFile | Should -Be $True
 
                 # We are validating to make sure that time stamps are preserved in the
                 # compressed archive are reflected back when the file is expanded.
-                (dir $expandedFile).LastWriteTime.CompareTo($fileCreationTimeStamp) | Should Be 0
+                (dir $expandedFile).LastWriteTime.CompareTo($fileCreationTimeStamp) | Should -Be 0
 
-                Get-Content $expandedFile | Should Be $content
+                Get-Content $expandedFile | Should -Be $content
             }
         }
         It "Validate that Expand-Archive cmdlet errors out when DestinationPath resolves to multiple locations" {
@@ -839,7 +845,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             }
             catch
             {
-                $_.FullyQualifiedErrorId | Should Be "InvalidDestinationPath,Expand-Archive"
+                $_.FullyQualifiedErrorId | Should -Be "InvalidDestinationPath,Expand-Archive"
             }
             finally
             {
@@ -855,7 +861,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             {
                 Expand-Archive -Path $sourcePath -DestinationPath $destinationPath
                 $expandedFiles = Get-ChildItem $destinationPath -Recurse
-                $expandedFiles.Length | Should BeGreaterThan 1
+                $expandedFiles.Length | Should -BeGreaterThan 1
             }
             finally
             {
@@ -875,13 +881,13 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             foreach($currentFile in $files)
             {
                 $expandedFile = Join-Path $destinationPath -ChildPath $currentFile
-                Test-Path -LiteralPath $expandedFile | Should Be $True
+                Test-Path -LiteralPath $expandedFile | Should -Be $True
 
                 # We are validating to make sure that time stamps are preserved in the
                 # compressed archive are reflected back when the file is expanded.
-                (dir -LiteralPath $expandedFile).LastWriteTime.CompareTo($fileCreationTimeStamp) | Should Be 0
+                (dir -LiteralPath $expandedFile).LastWriteTime.CompareTo($fileCreationTimeStamp) | Should -Be 0
 
-                Get-Content -LiteralPath $expandedFile | Should Be $content
+                Get-Content -LiteralPath $expandedFile | Should -Be $content
             }
         }
         It "Invoke Expand-Archive with relative path in Path parameter and -Force parameter" {
@@ -893,7 +899,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
 
                 Expand-Archive -Path $sourcePath -DestinationPath $destinationPath -Force
                 $expandedFiles = Get-ChildItem $destinationPath -Recurse
-                $expandedFiles.Length | Should Be 2
+                $expandedFiles.Length | Should -Be 2
             }
             finally
             {
@@ -910,7 +916,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
 
                 Expand-Archive -LiteralPath $sourcePath -DestinationPath $destinationPath -Force
                 $expandedFiles = Get-ChildItem $destinationPath -Recurse
-                $expandedFiles.Length | Should Be 2
+                $expandedFiles.Length | Should -Be 2
             }
             finally
             {
@@ -927,7 +933,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
 
                 Expand-Archive -Path $sourcePath -DestinationPath $destinationPath -Force
                 $expandedFiles = Get-ChildItem $destinationPath -Recurse
-                $expandedFiles.Length | Should Be 2
+                $expandedFiles.Length | Should -Be 2
             }
             finally
             {
@@ -949,7 +955,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
         #    }
         #    catch
         #    {
-        #        $_.FullyQualifiedErrorId | Should Be "NotSupportedArchiveFileExtension,Expand-Archive"
+        #        $_.FullyQualifiedErrorId | Should -Be "NotSupportedArchiveFileExtension,Expand-Archive"
         #    }
         #}
 
@@ -965,7 +971,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             Expand-Archive -Path $archivePath -DestinationPath $destinationPath
             $extractedList = dir $destinationPath -Name
 
-            Compare-Object -ReferenceObject $extractedList -DifferenceObject $sourceList -PassThru | Should Be $null
+            Compare-Object -ReferenceObject $extractedList -DifferenceObject $sourceList -PassThru | Should -Be $null
         }
 
         It "Validate Expand-Archive cmdlet in pipleline scenario" {
@@ -980,8 +986,8 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             foreach($currentFile in $files)
             {
                 $expandedFile = Join-Path $destinationPath -ChildPath $currentFile
-                Test-Path $expandedFile | Should Be $True
-                Get-Content $expandedFile | Should Be $content
+                Test-Path $expandedFile | Should -Be $True
+                Get-Content $expandedFile | Should -Be $content
             }
         }
 
@@ -998,8 +1004,8 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
                 $ps.AddScript($script)
                 $ps.Invoke()
 
-                $ps.Streams.Verbose.Count -gt 0 | Should Be $True
-                $ps.Streams.Error.Count | Should Be 0
+                $ps.Streams.Verbose.Count -gt 0 | Should -Be $True
+                $ps.Streams.Error.Count | Should -Be 0
             }
             finally
             {
@@ -1020,7 +1026,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
                 $ps.AddScript($script)
                 $ps.Invoke()
 
-                $ps.Streams.Error.Count -gt 0 | Should Be $True
+                $ps.Streams.Error.Count -gt 0 | Should -Be $True
             }
             finally
             {
@@ -1039,7 +1045,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
                 Push-Location $TestDrive
 
                 Expand-Archive -Path $archivePath
-                (dir $destinationPath).Count | Should Be 2
+                (dir $destinationPath).Count | Should -Be 2
             }
             finally
             {
@@ -1059,7 +1065,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
                 Push-Location $TestDrive
 
                 Expand-Archive -Path $archivePath
-                (dir $destinationPath).Count | Should Be 2
+                (dir $destinationPath).Count | Should -Be 2
             }
             finally
             {
@@ -1079,7 +1085,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
 
             $contents = Expand-Archive -Path $archivePath -DestinationPath $destinationPath
 
-            $contents | Should Be $null
+            $contents | Should -Be $null
         }
 
         It "Validate that Expand-Archive returns nothing when -PassThru is used with a value of $false" {
@@ -1093,7 +1099,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
 
             $contents = Expand-Archive -Path $archivePath -DestinationPath $destinationPath -PassThru:$false
 
-            $contents | Should Be $null
+            $contents | Should -Be $null
         }
 
         It "Validate that Expand-Archive returns the contents of the archive -PassThru" {
@@ -1110,7 +1116,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             # need to compare with other Get-Item results
             $extractedList = Get-ChildItem -Recurse -LiteralPath $destinationPath | Get-Item
 
-            Compare-Object -ReferenceObject $extractedList -DifferenceObject $contents -PassThru | Should Be $null
+            Compare-Object -ReferenceObject $extractedList -DifferenceObject $contents -PassThru | Should -Be $null
         }
 
         It "Validate Expand-Archive works with zip files that have non-zip file extensions" {
@@ -1125,7 +1131,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             Expand-Archive -Path $archivePath -DestinationPath $destinationPath
             $extractedList = dir $destinationPath -Name
 
-            Compare-Object -ReferenceObject $extractedList -DifferenceObject $sourceList -PassThru | Should Be $null
+            Compare-Object -ReferenceObject $extractedList -DifferenceObject $sourceList -PassThru | Should -Be $null
         }
 
         # trailing spaces give this error on Linux: Exception calling "[System.IO.Compression.ZipFileExtensions]::ExtractToFile" with "3" argument(s): "Could not find a part of the path '/tmp/02132f1d-5b0c-4a99-b5bf-707cef7681a6/TrailingSpacer/Inner/TrailingSpace/test.txt'."
@@ -1137,10 +1143,10 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
 
             $contents = Expand-Archive -Path $archivePath -DestinationPath $destinationPath -PassThru
 
-            $contents.Count | Should Be $expectedPaths.Count
+            $contents.Count | Should -Be $expectedPaths.Count
 
             for ($i = 0; $i -lt $expectedPaths.Count; $i++) {
-                $contents[$i].FullName | Should Be $expectedPaths[$i]
+                $contents[$i].FullName | Should -Be $expectedPaths[$i]
             }
         }
 
@@ -1151,7 +1157,7 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
 
             New-Item -Path (Split-Path $archivePath) -Type Directory | Out-Null
             Compress-Archive -Path $sourcePath -DestinationPath $archivePath
-            $archivePath | Should Exist
+            $archivePath | Should -Exist
 
             $content = "Some Data"
             $files = @("ChildDir-2$($DS)Sample-5.txt", "ChildDir-2$($DS)Sample-6.txt")
@@ -1159,8 +1165,8 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             foreach($currentFile in $files)
             {
                 $expandedFile = Join-Path $expandPath -ChildPath $currentFile
-                Test-Path $expandedFile | Should Be $True
-                Get-Content $expandedFile | Should Be $content
+                Test-Path $expandedFile | Should -Be $True
+                Get-Content $expandedFile | Should -Be $content
             }
         }
 
@@ -1176,14 +1182,14 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
             try
             {
                 Compress-Archive -Path @($file1, $file2) -DestinationPath $archivePath -WarningAction SilentlyContinue
-                $archivePath | Should Exist
+                $archivePath | Should -Exist
                 
                 Expand-Archive -Path $archivePath -DestinationPath $expandPath
 
-                $expectedFile1 | Should Exist
-                (Get-Item $expectedFile1).LastWriteTime | Should Be $([DateTime]::Parse('1980-01-01T00:00'))
-                $expectedFile2 | Should Exist
-                (Get-Item $expectedFile2).LastWriteTime | Should Not Be $([DateTime]::Parse('1980-01-01T00:00'))
+                $expectedFile1 | Should -Exist
+                (Get-Item $expectedFile1).LastWriteTime | Should -Be $([DateTime]::Parse('1980-01-01T00:00'))
+                $expectedFile2 | Should -Exist
+                (Get-Item $expectedFile2).LastWriteTime | Should -Not -Be $([DateTime]::Parse('1980-01-01T00:00'))
                 
             }
             finally
@@ -1193,11 +1199,11 @@ Describe "Test suite for Microsoft.PowerShell.Archive module" -Tags "BVT" {
         }
 
         # test is currently blocked by https://github.com/dotnet/corefx/issues/24832
-        It "Validate module can be imported when current language is not en-US" -Pending {
+        It "Validate module can be imported when current language is not en-US" -Skip {
             $currentCulture = [System.Threading.Thread]::CurrentThread.CurrentUICulture
             try {
                 [System.Threading.Thread]::CurrentThread.CurrentCulture = [CultureInfo]::new("he-IL")
-                { Import-Module Microsoft.PowerShell.Archive -Force -ErrorAction Stop } | Should Not Throw
+                { Import-Module Microsoft.PowerShell.Archive -Force -ErrorAction Stop } | Should -Not -Throw
             }
             finally {
                 [System.Threading.Thread]::CurrentThread.CurrentCulture = $currentCulture
